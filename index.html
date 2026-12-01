@@ -2298,6 +2298,24 @@
         closeConfirm();
       });
 
+      function bindModalBackdropClose(modalId, closeFn) {
+        const modal = document.getElementById(modalId);
+        if (!modal) return;
+        let pointerDownOnBackdrop = false;
+        modal.addEventListener('pointerdown', (e) => {
+          pointerDownOnBackdrop = (e.target === modal);
+        });
+        modal.addEventListener('click', (e) => {
+          if (pointerDownOnBackdrop && e.target === modal) {
+            closeFn();
+          }
+          pointerDownOnBackdrop = false;
+        });
+      }
+      bindModalBackdropClose('actionModal', closeActionModal);
+      bindModalBackdropClose('brandModal', closeBrandModal);
+      bindModalBackdropClose('confirmModal', closeConfirm);
+
       document.getElementById('filterTypeBtn').addEventListener('click', (e) => {
         e.stopPropagation();
         toggleDropdown('dropdownType');
@@ -2308,7 +2326,16 @@
       });
       document.addEventListener('click', closeAllDropdowns);
       document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') closeAllDropdowns();
+        if (e.key === 'Escape') {
+          closeAllDropdowns();
+          if (!document.getElementById('confirmModal').classList.contains('hidden')) {
+            closeConfirm();
+          } else if (!document.getElementById('brandModal').classList.contains('hidden')) {
+            closeBrandModal();
+          } else if (!document.getElementById('actionModal').classList.contains('hidden')) {
+            closeActionModal();
+          }
+        }
       });
       document.getElementById('filterSearch').addEventListener('input', renderRecords);
 
